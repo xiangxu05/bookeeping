@@ -1,0 +1,3 @@
+Name: bookeeping-api
+Host: 0.0.0.0
+Port: ${SERVER_PORT}

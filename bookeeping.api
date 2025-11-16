@@ -1,0 +1,429 @@
+syntax = "v1"
+
+info (
+	title:  "菜篮记 API"
+	desc:   "菜价共享日记小程序后端接口定义"
+	author: "菜篮记团队"
+)
+
+type (
+	Item {
+		Id        int64    `json:"id"`
+		Name      string   `json:"name"`
+		Category  string   `json:"category"`
+		Unit      string   `json:"unit"`
+		Alias     []string `json:"alias"`
+		CreatedAt int64    `json:"createdAt"`
+		UpdatedAt int64    `json:"updatedAt"`
+	}
+	ItemResp {
+		Item Item `json:"item"`
+	}
+	CreateItemReq {
+		Name     string   `json:"name,optional=false"`
+		Category string   `json:"category"`
+		Unit     string   `json:"unit,optional=false"`
+		Alias    []string `json:"alias"`
+	}
+	ListItemsReq {
+		Page     uint32 `form:"page,default=1"`
+		PageSize uint32 `form:"pageSize,default=20"`
+		Keyword  string `form:"keyword"`
+		Category string `form:"category"`
+	}
+	ItemListResp {
+		Total int64  `json:"total"`
+		Items []Item `json:"items"`
+	}
+	ItemDetailReq {
+		ItemId int64 `path:"itemId"`
+	}
+	Market {
+		Id          int64   `json:"id"`
+		Name        string  `json:"name"`
+		Type        string  `json:"type"`
+		City        string  `json:"city"`
+		Address     string  `json:"address"`
+		Latitude    float64 `json:"latitude"`
+		Longitude   float64 `json:"longitude"`
+		OpenHours   string  `json:"openHours"`
+		Description string  `json:"description"`
+		Score       float64 `json:"score"`
+		CreatedAt   int64   `json:"createdAt"`
+		UpdatedAt   int64   `json:"updatedAt"`
+	}
+	MarketResp {
+		Market Market `json:"market"`
+	}
+	MarketDetailReq {
+		MarketId int64 `path:"marketId"`
+	}
+	CreateMarketReq {
+		Name        string  `json:"name,optional=false"`
+		Type        string  `json:"type"`
+		City        string  `json:"city,optional=false"`
+		Address     string  `json:"address"`
+		Latitude    float64 `json:"latitude,optional=false"`
+		Longitude   float64 `json:"longitude,optional=false"`
+		OpenHours   string  `json:"openHours"`
+		Description string  `json:"description"`
+	}
+	ListMarketsReq {
+		Page     uint32 `form:"page,default=1"`
+		PageSize uint32 `form:"pageSize,default=20"`
+		City     string `form:"city"`
+		Keyword  string `form:"keyword"`
+		Type     string `form:"type"`
+	}
+	MarketListResp {
+		Total   int64    `json:"total"`
+		Markets []Market `json:"markets"`
+	}
+	MarketSummaryQuery {
+		MarketId int64  `path:"marketId"`
+		Range    string `form:"range,default=7d"`
+		ItemId   int64  `form:"itemId"`
+	}
+	MarketSummaryResp {
+		MarketId        int64        `json:"marketId"`
+		ItemId          int64        `json:"itemId"`
+		LatestPrice     float64      `json:"latestPrice"`
+		AveragePrice    float64      `json:"averagePrice"`
+		MaxPrice        float64      `json:"maxPrice"`
+		MinPrice        float64      `json:"minPrice"`
+		QuarterHigh     float64      `json:"quarterHigh"`
+		QuarterLow      float64      `json:"quarterLow"`
+		SampleSize      int64        `json:"sampleSize"`
+		ConfidenceScore float64      `json:"confidenceScore"`
+		Trend           []TrendPoint `json:"trend"`
+		UpdatedAt       int64        `json:"updatedAt"`
+	}
+	NearbyMarketsReq {
+		Latitude  float64 `form:"lat,optional=false"`
+		Longitude float64 `form:"lng,optional=false"`
+		Radius    float64 `form:"radius,default=2000"`
+		ItemId    int64   `form:"itemId"`
+		Page      uint32  `form:"page,default=1"`
+		PageSize  uint32  `form:"pageSize,default=20"`
+	}
+	NearbyMarketsResp {
+		Total   int64               `json:"total"`
+		Markets []MarketSummaryResp `json:"markets"`
+	}
+	TrendPoint {
+		Timestamp int64   `json:"timestamp"`
+		Value     float64 `json:"value"`
+	}
+	PriceRecord {
+		Id              int64    `json:"id"`
+		ItemId          int64    `json:"itemId"`
+		ItemName        string   `json:"itemName"`
+		MarketId        int64    `json:"marketId"`
+		MarketName      string   `json:"marketName"`
+		UserId          int64    `json:"userId"`
+		Price           float64  `json:"price"`
+		Unit            string   `json:"unit"`
+		Quantity        float64  `json:"quantity"`
+		Currency        string   `json:"currency"`
+		Source          string   `json:"source"`
+		Note            string   `json:"note"`
+		ImageUrls       []string `json:"imageUrls"`
+		ReportTime      int64    `json:"reportTime"`
+		IsSuspect       bool     `json:"isSuspect"`
+		ConfidenceScore float64  `json:"confidenceScore"`
+		CreatedAt       int64    `json:"createdAt"`
+	}
+	PriceResp {
+		Price PriceRecord `json:"price"`
+	}
+	CreatePriceReq {
+		ItemId      int64    `json:"itemId,optional=false"`
+		MarketId    int64    `json:"marketId,optional=false"`
+		Price       float64  `json:"price,optional=false"`
+		Unit        string   `json:"unit,optional=false"`
+		Quantity    float64  `json:"quantity"`
+		Currency    string   `json:"currency,default=CNY"`
+		Source      string   `json:"source,default=onsite"`
+		Note        string   `json:"note"`
+		ImageUrls   []string `json:"imageUrls"`
+		ReportTime  int64    `json:"reportTime"`
+		LocationLat float64  `json:"lat"`
+		LocationLng float64  `json:"lng"`
+	}
+	ListPricesReq {
+		Page      uint32 `form:"page,default=1"`
+		PageSize  uint32 `form:"pageSize,default=20"`
+		ItemId    int64  `form:"itemId"`
+		MarketId  int64  `form:"marketId"`
+		UserId    int64  `form:"userId"`
+		StartTime int64  `form:"startTime"`
+		EndTime   int64  `form:"endTime"`
+		Sort      string `form:"sort,options=latest|price_asc|price_desc,default=latest"`
+		IsSuspect bool   `form:"isSuspect"`
+	}
+	PriceListResp {
+		Total  int64         `json:"total"`
+		Prices []PriceRecord `json:"prices"`
+	}
+	PriceDetailReq {
+		PriceId int64 `path:"priceId"`
+	}
+	PriceVoteReq {
+		PriceId  int64  `path:"priceId"`
+		Decision bool   `json:"decision,optional=false"`
+		Reason   string `json:"reason"`
+	}
+	PriceCommentReq {
+		PriceId    int64   `path:"priceId"`
+		Content    string  `json:"content,optional=false"`
+		MentionIds []int64 `json:"mentionIds"`
+	}
+	PriceComment {
+		Id        int64  `json:"id"`
+		PriceId   int64  `json:"priceId"`
+		UserId    int64  `json:"userId"`
+		Content   string `json:"content"`
+		CreatedAt int64  `json:"createdAt"`
+	}
+	PriceCommentResp {
+		Comment PriceComment `json:"comment"`
+	}
+	ListSuspectPricesReq {
+		Page      uint32 `form:"page,default=1"`
+		PageSize  uint32 `form:"pageSize,default=20"`
+		ItemId    int64  `form:"itemId"`
+		MarketId  int64  `form:"marketId"`
+		StartTime int64  `form:"startTime"`
+		EndTime   int64  `form:"endTime"`
+	}
+	SuspectPrice {
+		Price    PriceRecord `json:"price"`
+		ExpireAt int64       `json:"expireAt"`
+		YesVotes int64       `json:"yesVotes"`
+		NoVotes  int64       `json:"noVotes"`
+		Status   string      `json:"status"`
+	}
+	SuspectPriceResp {
+		Total   int64          `json:"total"`
+		Records []SuspectPrice `json:"records"`
+	}
+	ItemStatsResp {
+		ItemId     int64        `json:"itemId"`
+		Range      string       `json:"range"`
+		Average    float64      `json:"average"`
+		MaxPrice   float64      `json:"maxPrice"`
+		MinPrice   float64      `json:"minPrice"`
+		SampleSize int64        `json:"sampleSize"`
+		Trend      []TrendPoint `json:"trend"`
+	}
+	ItemStatsQuery {
+		ItemId int64  `path:"itemId"`
+		Range  string `form:"range,default=7d"`
+	}
+	MarketStatsResp {
+		MarketId     int64            `json:"marketId"`
+		Range        string           `json:"range"`
+		TopItems     []MarketItemStat `json:"topItems"`
+		Distribution []Bucket         `json:"distribution"`
+	}
+	MarketStatsQuery {
+		MarketId int64  `path:"marketId"`
+		Range    string `form:"range,default=7d"`
+	}
+	MarketItemStat {
+		ItemId      int64   `json:"itemId"`
+		Name        string  `json:"name"`
+		Average     float64 `json:"average"`
+		Max         float64 `json:"max"`
+		Min         float64 `json:"min"`
+		QuarterHigh float64 `json:"quarterHigh"`
+		QuarterLow  float64 `json:"quarterLow"`
+	}
+	Bucket {
+		Label string  `json:"label"`
+		Value float64 `json:"value"`
+	}
+	CompareStatsReq {
+		ItemIds string `form:"items,optional=false"`
+		City    string `form:"city"`
+	}
+	CompareStatsResp {
+		Items []ItemStatsResp `json:"items"`
+	}
+	HeatmapReq {
+		ItemId   int64  `form:"itemId,optional=false"`
+		City     string `form:"city,optional=false"`
+		GridSize int32  `form:"gridSize,default=500"`
+	}
+	HeatmapCell {
+		Lat     float64 `json:"lat"`
+		Lng     float64 `json:"lng"`
+		Average float64 `json:"average"`
+		Sample  int64   `json:"sample"`
+	}
+	HeatmapResp {
+		ItemId int64         `json:"itemId"`
+		City   string        `json:"city"`
+		Cells  []HeatmapCell `json:"cells"`
+	}
+	AlertQueryReq {
+		Page     uint32 `form:"page,default=1"`
+		PageSize uint32 `form:"pageSize,default=20"`
+		ItemId   int64  `form:"itemId"`
+		Level    string `form:"level"`
+	}
+	AlertEntry {
+		MarketId     int64   `json:"marketId"`
+		MarketName   string  `json:"marketName"`
+		ItemId       int64   `json:"itemId"`
+		ItemName     string  `json:"itemName"`
+		CurrentPrice float64 `json:"currentPrice"`
+		AveragePrice float64 `json:"averagePrice"`
+		Deviation    float64 `json:"deviation"`
+		Level        string  `json:"level"`
+		Timestamp    int64   `json:"timestamp"`
+	}
+	AlertResp {
+		Total  int64        `json:"total"`
+		Alerts []AlertEntry `json:"alerts"`
+	}
+	LoginWechatReq {
+		Code          string `json:"code,optional=false"`
+		RawData       string `json:"rawData"`
+		Signature     string `json:"signature"`
+		EncryptedData string `json:"encryptedData"`
+		Iv            string `json:"iv"`
+	}
+	LoginResp {
+		ServerSession string      `json:"serverSession"`
+		ExpiresAt     int64       `json:"expiresAt"`
+		User          UserProfile `json:"user"`
+	}
+	SessionVerifyReq {
+		ServerSession string `json:"serverSession,optional=false"`
+	}
+	SessionVerifyResp {
+		Valid       bool  `json:"valid"`
+		ExpiresAt   int64 `json:"expiresAt"`
+		NeedRefresh bool  `json:"needRefresh"`
+	}
+	SessionResetReq {
+		ServerSession string `json:"serverSession,optional=false"`
+	}
+	UserProfile {
+		Id        int64  `json:"id"`
+		Nickname  string `json:"nickname"`
+		AvatarUrl string `json:"avatarUrl"`
+		Role      string `json:"role"`
+		Score     int64  `json:"score"`
+	}
+	UserProfileResp {
+		User UserProfile `json:"user"`
+	}
+	UserDetailReq {
+		UserId int64 `path:"userId"`
+	}
+)
+
+@server (
+	prefix: /api/v1
+	group:  Items
+)
+service bookeeping-api {
+	@handler CreateItem
+	post /items (CreateItemReq) returns (ItemResp)
+
+	@handler ListItems
+	get /items (ListItemsReq) returns (ItemListResp)
+
+	@handler GetItem
+	get /items/:itemId (ItemDetailReq) returns (ItemResp)
+}
+
+@server (
+	prefix: /api/v1
+	group:  Markets
+)
+service bookeeping-api {
+	@handler CreateMarket
+	post /markets (CreateMarketReq) returns (MarketResp)
+
+	@handler ListMarkets
+	get /markets (ListMarketsReq) returns (MarketListResp)
+
+	@handler GetMarket
+	get /markets/:marketId (MarketDetailReq) returns (MarketResp)
+
+	@handler GetMarketPriceSummary
+	get /markets/:marketId/prices/summary (MarketSummaryQuery) returns (MarketSummaryResp)
+
+	@handler ListNearbyMarkets
+	get /markets/nearby (NearbyMarketsReq) returns (NearbyMarketsResp)
+}
+
+@server (
+	prefix: /api/v1
+	group:  Prices
+)
+service bookeeping-api {
+	@handler CreatePrice
+	post /prices (CreatePriceReq) returns (PriceResp)
+
+	@handler ListPrices
+	get /prices (ListPricesReq) returns (PriceListResp)
+
+	@handler GetPrice
+	get /prices/:priceId (PriceDetailReq) returns (PriceResp)
+
+	@handler VotePrice
+	post /prices/:priceId/vote (PriceVoteReq)
+
+	@handler CommentPrice
+	post /prices/:priceId/comments (PriceCommentReq) returns (PriceCommentResp)
+
+	@handler ListSuspectPrices
+	get /prices/suspects (ListSuspectPricesReq) returns (SuspectPriceResp)
+}
+
+@server (
+	prefix: /api/v1
+	group:  Stats
+)
+service bookeeping-api {
+	@handler GetItemStats
+	get /stats/items/:itemId (ItemStatsQuery) returns (ItemStatsResp)
+
+	@handler GetMarketStats
+	get /stats/markets/:marketId (MarketStatsQuery) returns (MarketStatsResp)
+
+	@handler CompareItemStats
+	get /stats/compare (CompareStatsReq) returns (CompareStatsResp)
+
+	@handler GetHeatmap
+	get /stats/heatmap (HeatmapReq) returns (HeatmapResp)
+
+	@handler ListAlerts
+	get /stats/alerts (AlertQueryReq) returns (AlertResp)
+}
+
+@server (
+	prefix: /api/v1
+	group:  Auth
+)
+service bookeeping-api {
+	@handler LoginWithWechat
+	post /auth/login/wechat (LoginWechatReq) returns (LoginResp)
+
+	@handler VerifySession
+	post /auth/session/verify (SessionVerifyReq) returns (SessionVerifyResp)
+
+	@handler ResetSession
+	post /auth/session/reset (SessionResetReq) returns (LoginResp)
+
+	@handler GetCurrentUser
+	get /users/me returns (UserProfileResp)
+
+	@handler GetUserProfile
+	get /users/:userId (UserDetailReq) returns (UserProfileResp)
+}
+
